@@ -22,7 +22,7 @@ Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instal
 | `.zshrc` | zsh con Oh My Zsh + Powerlevel10k |
 | `.profile` | PATH de `~/bin` y `~/.local/bin` |
 | `.config/sway/` | Sway, colores Catppuccin Mocha, atajos estilo vim, cursor Niko |
-| `.config/waybar/` | Waybar: clima de Celaya, visualizador cava, media, batería, red, capturas |
+| `.config/waybar/` | Waybar: clima según tu ubicación, visualizador cava, media, batería, red, capturas |
 | `.config/fuzzel/` | Lanzador con tema Catppuccin y bordes redondeados |
 | `.config/cava/` | Config del visualizador para Waybar |
 | `.icons/Niko/` | Tema de cursor animado (de minimoonbun) |
@@ -57,8 +57,8 @@ Después corre `p10k configure` para generar tu `~/.p10k.zsh`.
 
 ## Notas
 
-- Las rutas `/home/wld` están fijas en la config de Sway y Waybar: si lo usas en otra máquina, cambia `wld` por tu usuario.
-- El clima de Waybar es de Celaya y usa [wttr.in](https://wttr.in), sin clave API.
+- Las rutas usan `$HOME`, no un usuario fijo: los dotfiles funcionan en cualquier máquina sin editar nada.
+- El clima de Waybar se detecta por IP con [wttr.in](https://wttr.in), sin clave API y sin ciudad fija.
 - El `.bashrc` es la plantilla clásica de Debian: funciona en Void tal cual.
 
 ## Licencia

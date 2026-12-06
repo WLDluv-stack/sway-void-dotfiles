@@ -66,7 +66,7 @@
     "on-click": "playerctl play-pause"
   },
   "custom/cava": {
-    "exec": "/home/wld/.config/waybar/scripts/cava.sh",
+    "exec": "$HOME/.config/waybar/scripts/cava.sh",
     "format": "{}",
     "tooltip": false
   },
@@ -78,9 +78,9 @@
     "format": "{}",
     "tooltip": true,
     "interval": 900,
-    "exec": "/home/wld/.config/waybar/scripts/weather.sh",
+    "exec": "$HOME/.config/waybar/scripts/weather.sh",
     "return-type": "json",
-    "on-click": "/home/wld/.config/waybar/scripts/weather.sh"
+    "on-click": "$HOME/.config/waybar/scripts/weather.sh"
   },
   "idle_inhibitor": {
     "format": "<span size='14500'>{icon} </span>",
@@ -97,7 +97,7 @@
   "custom/screenshot": {
     "format": "<span size='14500'>󰄀</span>",
     "on-click": "AREA=$(slurp) && grim -g \"$AREA\" - | wl-copy && notify-send 'Captura' 'Copiada al portapapeles'",
-    "on-click-right": "mkdir -p /home/wld/Pictures/capturas && AREA=$(slurp) && grim -g \"$AREA\" /home/wld/Pictures/capturas/captura_$(date +%Y%m%d_%H%M%S_%N).png && notify-send 'Captura' 'Guardada'"
+    "on-click-right": "mkdir -p $HOME/Pictures/capturas && AREA=$(slurp) && grim -g \"$AREA\" $HOME/Pictures/capturas/captura_$(date +%Y%m%d_%H%M%S_%N).png && notify-send 'Captura' 'Guardada'"
   },
   "backlight": {
     "format": "<span size='14500'>{icon} </span>{percent}%",

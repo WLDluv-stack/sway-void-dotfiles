@@ -16,6 +16,6 @@ done
 
 # Ejecutar Cava en bucle por si el servidor de audio tarda o se reinicia
 while true; do
-    cava -p /home/wld/.config/cava/waybar.conf | sed -u "$dict"
+    cava -p "$HOME/.config/cava/waybar.conf" | sed -u "$dict"
     sleep 1
 done

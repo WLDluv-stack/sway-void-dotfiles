@@ -1,9 +1,9 @@
 #!/bin/sh
-CACHE="/home/wld/.cache/waybar_weather.json"
+CACHE="$HOME/.cache/waybar_weather.json"
 
 for i in $(seq 1 6); do
-    TEMP=$(curl -sf --max-time 5 'https://wttr.in/Celaya?format=%t' | tr -d '+')
-    COND=$(curl -sf --max-time 5 'https://wttr.in/Celaya?format=%C&lang=es')
+    TEMP=$(curl -sf --max-time 5 'https://wttr.in/?format=%t' | tr -d '+')
+    COND=$(curl -sf --max-time 5 'https://wttr.in/?format=%C&lang=es')
     if [ -n "$TEMP" ]; then
         OUT="{\"text\": \"󰖕 $TEMP\", \"tooltip\": \"$COND\"}"
         echo "$OUT" > "$CACHE"
