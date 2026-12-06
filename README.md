@@ -1,4 +1,4 @@
-# void-linux-dotfiles
+# Sway Void dotfiles
 
 ![Void Linux](https://img.shields.io/badge/Void_Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white)
 ![Sway](https://img.shields.io/badge/Sway-1e1e2e?style=for-the-badge&logo=wayland&logoColor=white)
@@ -7,6 +7,12 @@
 ![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-a6e3a1?style=for-the-badge)
 
 Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instalador por GNU Stow.
+
+## Capturas
+
+![fastfetch en kitty](assets/screenshot-fastfetch.jpg)
+
+![Escritorio Sway](assets/screenshot-desktop.jpg)
 
 ## Qué hay dentro
 
@@ -28,8 +34,8 @@ Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instal
 ## Instalación
 
 ```bash
-git clone https://github.com/WLDluv-stack/void-linux-dotfiles.git ~/void-linux-dotfiles
-cd ~/void-linux-dotfiles
+git clone https://github.com/WLDluv-stack/sway-void-dotfiles.git ~/sway-void-dotfiles
+cd ~/sway-void-dotfiles
 bash install.sh
 ```
 
