@@ -1,0 +1,10 @@
+^README\.md$
+^LICENSE$
+^install\.sh$
+^uninstall\.sh$
+^update-packages\.sh$
+^packages\.txt$
+^services\.txt$
+^\.gitignore$
+^\.stow-local-ignore$
+^assets$

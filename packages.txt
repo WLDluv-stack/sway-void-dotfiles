@@ -31,7 +31,7 @@ font-awesome6-6.7.1_1
 foot-1.28.0_1
 fuzzel-1.15.0_2
 gamemode-1.8.2_1
-gamescope-3.17.0_1
+gamescope-3.17.1_1
 gcc-14.2.1+20250405_4
 geeqie-3.4_4
 git-2.56.1_1
@@ -61,7 +61,6 @@ nano-9.2_1
 nerd-fonts-ttf-3.5.1_1
 network-manager-applet-1.36.0_1
 noto-fonts-emoji-2.051_2
-p7zip-26.06_1
 papirus-icon-theme-20260801_1
 pavucontrol-6.2_1
 pipewire-1.6.12_2
@@ -87,7 +86,6 @@ vlc-3.0.24_2
 void-docs-browse-2026.04.13_1
 void-live-audio-0.1.1_1
 void-repo-multilib-6_4
-void-repo-multilib-nonfree-6_4
 void-repo-nonfree-9_6
 vulkan-loader-32bit-1.4.363.0_1
 wireplumber-0.5.19_1

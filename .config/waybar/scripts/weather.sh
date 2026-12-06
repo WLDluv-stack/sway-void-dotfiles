@@ -1,5 +1,7 @@
 #!/bin/sh
 CACHE="$HOME/.cache/waybar_weather.json"
+# El caché no se guarda si ~/.cache no existe (equipo recién instalado).
+mkdir -p "$(dirname "$CACHE")"
 
 for i in $(seq 1 6); do
     TEMP=$(curl -sf --max-time 5 'https://wttr.in/?format=%t' | tr -d '+')

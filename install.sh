@@ -27,7 +27,15 @@ fi
 BACKUP_DIR="$HOME/.local/share/dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 BACKED_UP=0
 LIST="$(mktemp)"
-find . -type f ! -path './.git/*' | sort > "$LIST"
+# Los archivos del repo que no son dotfiles (README, scripts, listas,
+# assets) ya no se enlazan a $HOME (ver .stow-local-ignore), así que
+# tampoco se respaldan.
+find . -type f ! -path './.git/*' \
+    ! -name 'README.md' ! -name 'LICENSE' \
+    ! -name 'install.sh' ! -name 'uninstall.sh' ! -name 'update-packages.sh' \
+    ! -name 'packages.txt' ! -name 'services.txt' \
+    ! -name '.gitignore' ! -name '.stow-local-ignore' \
+    ! -path './assets/*' | sort > "$LIST"
 while IFS= read -r f; do
     rel="${f#./}"
     target="$HOME/$rel"
@@ -66,6 +74,13 @@ if [ "$DRY_RUN" -eq 1 ]; then
         echo "Se instalaría Oh My Zsh, el tema Powerlevel10k y los plugins: zsh-autosuggestions, zsh-syntax-highlighting, zsh-history-substring-search."
     fi
     echo "Se enlazarían los dotfiles a \$HOME con stow."
+    echo "Se reconstruiría la caché de fuentes."
+    for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.txt services.txt .gitignore .stow-local-ignore assets; do
+        target="$HOME/$f"
+        if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(pwd)/$f" ]; then
+            echo "Se quitaría el enlace viejo: $f"
+        fi
+    done
     while read -r svc; do
         if [ -e "/etc/sv/$svc" ]; then
             echo "Se activaría el servicio: $svc"
@@ -100,6 +115,24 @@ for plugin in zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-
 done
 
 stow .
+
+# Reconstruye la caché de fuentes para que JetBrainsMono se vea desde el
+# primer inicio (las fuentes se enlazan con stow, pero fontconfig no las
+# ve hasta que se reconstruye la caché).
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+fi
+
+# Limpieza: los archivos del repo que ya no se enlazan (ver
+# .stow-local-ignore) pueden haber quedado como enlaces viejos de una
+# instalación anterior. Se quitan solo si apuntan a este repo.
+for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.txt services.txt .gitignore .stow-local-ignore assets; do
+    target="$HOME/$f"
+    if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(pwd)/$f" ]; then
+        rm "$target"
+        echo "Limpieza: se quitó el enlace viejo $f"
+    fi
+done
 
 while read -r svc; do
   [ -e "/etc/sv/$svc" ] && sudo ln -sf "/etc/sv/$svc" /var/service/
