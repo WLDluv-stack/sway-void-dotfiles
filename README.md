@@ -1,3 +1,5 @@
+![Sway Void dotfiles](assets/welcome-card.png)
+
 # Sway Void dotfiles
 
 ![Void Linux](https://img.shields.io/badge/Void_Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white)
