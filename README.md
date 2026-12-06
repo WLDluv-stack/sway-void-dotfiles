@@ -29,9 +29,22 @@ Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instal
 | `.config/cava/` | Config del visualizador para Waybar |
 | `.icons/Niko/` | Tema de cursor animado (de minimoonbun) |
 | `.local/share/fonts/` | JetBrainsMono Nerd Font |
+| `.local/share/backgrounds/` | Fondo de pantalla (winged-girl-rice-fields, también en el repo de wallpapers) |
 | `install.sh` | Instalador: paquetes + stow + servicios |
-| `packages.txt` | 102 paquetes con versión fijada (xbps) |
+| `uninstall.sh` | Desinstalador: quita los enlaces y restaura el respaldo más reciente |
+| `update-packages.sh` | Actualiza los pins de `packages.txt` con las versiones actuales de Void |
+| `.stow-local-ignore` | Evita que stow enlace los archivos del repo (README, scripts, listas, assets) a `$HOME` |
+| `packages.txt` | 100 paquetes con versión fijada (xbps) |
 | `services.txt` | 18 servicios runit |
+
+## Requisitos
+
+- **Void Linux** (x86_64). El instalador lo verifica y se detiene si lo corres desde otra distro.
+- **git**, para clonar el repo.
+- **sudo**, para instalar los paquetes y activar los servicios.
+- Conexión a internet (xbps, Oh My Zsh y el clima de Waybar).
+
+El resto (stow, curl, Oh My Zsh, Powerlevel10k y los plugins) lo instala el propio instalador.
 
 ## Instalación
 
@@ -41,7 +54,7 @@ cd ~/sway-void-dotfiles
 bash install.sh
 ```
 
-El instalador actualiza el sistema, instala los 102 paquetes de `packages.txt`, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
+El instalador actualiza el sistema, instala los 100 paquetes de `packages.txt`, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
 
 Solo funciona en **Void Linux**: si lo corres desde otra distro, se detiene antes de hacer ningún cambio. Y si ya tienes configuraciones en `$HOME`, primero las mueve a un respaldo con fecha y hora en `~/.local/share/dotfiles-backup/` y luego enlaza las del repo, así no se pierde nada. Lo que ya está enlazado por `stow` no se toca, y correr el instalador dos veces no crea respaldos vacíos.
 
@@ -51,7 +64,7 @@ Solo funciona en **Void Linux**: si lo corres desde otra distro, se detiene ante
 bash install.sh --dry-run
 ```
 
-Muestra qué respaldaría, qué paquetes instalaría y qué servicios activaría, sin hacer ningún cambio.
+Muestra qué respaldaría, qué paquetes instalaría, qué servicios activaría, qué enlaces viejos quitaría y si se reconstruiría la caché de fuentes, sin hacer ningún cambio.
 
 ## Desinstalación
 
@@ -103,6 +116,7 @@ El instalador ya instala **Oh My Zsh**, el tema **Powerlevel10k** y los plugins 
 - Las rutas usan `$HOME`, no un usuario fijo: los dotfiles funcionan en cualquier máquina sin editar nada.
 - Respaldo: tus configuraciones previas se guardan en `~/.local/share/dotfiles-backup/<fecha-hora>/`; para restaurarlas, mueve sus archivos de vuelta a tu `$HOME`.
 - El clima de Waybar se detecta por IP con [wttr.in](https://wttr.in), sin clave API y sin ciudad fija.
+- El fondo de pantalla del repo (`winged-girl-rice-fields`) también está en el [repo de wallpapers](https://github.com/WLDluv-stack/wallpapers).
 - El `.bashrc` es la plantilla clásica de Debian: funciona en Void tal cual.
 
 ## Licencia
