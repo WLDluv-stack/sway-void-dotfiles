@@ -1,0 +1,216 @@
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-size: 13.5px;
+    font-weight: bold;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: rgba(24, 24, 37, 0.9);
+    border-bottom: 1px solid #313244;
+    color: #cdd6f4;
+}
+
+#custom-launcher,
+#workspaces,
+#taskbar,
+#mode,
+#window,
+#media-pill,
+#cava,
+#center-pill,
+#tray,
+#idle_inhibitor,
+#custom-clipboard,
+#custom-screenshot,
+#backlight,
+#pulseaudio,
+#network,
+#battery,
+#custom-notification,
+#custom-power {
+    background-color: #1e1e2e;
+    padding: 4px 11px;
+    border-radius: 10px;
+    border: 1px solid #313244;
+    margin: 4px 2px;
+}
+
+#custom-launcher {
+    background-color: #a6e3a1;
+    color: #11111b;
+    padding: 4px 14px 4px 10px;
+    margin-left: 6px;
+}
+
+#custom-launcher:hover {
+    background-color: #94e2d5;
+}
+
+#workspaces {
+    padding: 2px 6px;
+}
+
+#workspaces button {
+    padding: 2px 8px;
+    color: #a6adc8;
+    border-radius: 8px;
+}
+
+#workspaces button:hover {
+    background-color: #313244;
+    color: #cdd6f4;
+}
+
+#workspaces button.focused {
+    background-color: #cba6f7;
+    color: #11111b;
+}
+
+#workspaces button.urgent {
+    background-color: #f38ba8;
+    color: #11111b;
+}
+
+#taskbar {
+    padding: 2px 6px;
+}
+
+#taskbar button {
+    padding: 2px 8px;
+    border-radius: 8px;
+}
+
+#taskbar button:hover {
+    background-color: #313244;
+}
+
+#taskbar button.active {
+    background-color: #313244;
+}
+
+#taskbar button.urgent {
+    background-color: #f38ba8;
+}
+
+#window {
+    color: #89dceb;
+}
+
+#mpris {
+    color: #f5c2e7;
+}
+
+#cava {
+    color: #cba6f7;
+    padding: 4px 10px;
+    letter-spacing: 2px;
+}
+
+#clock {
+    color: #cdd6f4;
+    padding-right: 10px;
+    border-right: 1px solid #313244;
+}
+
+#custom-weather {
+    color: #89dceb;
+    padding-left: 10px;
+}
+
+#idle_inhibitor {
+    color: #a6adc8;
+}
+
+#idle_inhibitor.activated {
+    background-color: #fab387;
+    color: #11111b;
+}
+
+#custom-clipboard {
+    color: #b4befe;
+}
+
+#custom-screenshot {
+    color: #f2cdcd;
+}
+
+#backlight {
+    color: #f9e2af;
+}
+
+#pulseaudio {
+    color: #f9e2af;
+}
+
+#pulseaudio.muted {
+    color: #6c7086;
+}
+
+#network {
+    color: #89b4fa;
+}
+
+#network.disconnected {
+    color: #f38ba8;
+}
+
+#battery {
+    color: #a6e3a1;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #94e2d5;
+}
+
+#battery.warning:not(.charging) {
+    color: #fab387;
+}
+
+#battery.critical:not(.charging) {
+    background-color: #f38ba8;
+    color: #11111b;
+}
+
+#custom-notification {
+    color: #fab387;
+}
+
+#custom-power {
+    background-color: #f38ba8;
+    color: #11111b;
+    padding: 4px 13px 4px 10px;
+    margin-right: 6px;
+}
+
+#custom-power:hover {
+    background-color: #eba0ac;
+}
+
+#media-pill {
+    color: #f5c2e7;
+    padding: 4px 10px;
+}
+
+#mpris {
+    color: #f5c2e7;
+    padding-right: 10px;
+}
+
+#custom-media-prev,
+#custom-media-play,
+#custom-media-next {
+    color: #cba6f7;
+    padding: 0 6px;
+    border-radius: 6px;
+}
+
+#custom-media-prev:hover,
+#custom-media-play:hover,
+#custom-media-next:hover {
+    background-color: #313244;
+    color: #f5c2e7;
+}

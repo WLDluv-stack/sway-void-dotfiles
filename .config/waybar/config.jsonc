@@ -1,0 +1,197 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 47,
+  "spacing": 6,
+  "modules-left": [
+    "custom/launcher",
+    "sway/workspaces",
+    "wlr/taskbar",
+    "sway/mode",
+    "sway/window",
+    "group/media-pill",
+    "custom/cava"
+  ],
+  "modules-center": [
+    "group/center-pill"
+  ],
+  "modules-right": [
+    "tray",
+    "idle_inhibitor",
+    "custom/clipboard",
+    "custom/screenshot",
+    "backlight",
+    "pulseaudio",
+    "network",
+    "battery",
+    "custom/notification",
+    "custom/power"
+  ],
+  "group/center-pill": {
+    "orientation": "horizontal",
+    "modules": [
+      "clock",
+      "custom/weather"
+    ]
+  },
+  "custom/launcher": {
+    "format": "<span size='16000'> </span>",
+    "tooltip": false,
+    "on-click": "fuzzel"
+  },
+  "sway/workspaces": {
+    "disable-scroll": true,
+    "all-outputs": true,
+    "format": "{name}"
+  },
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 18,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close"
+  },
+  "sway/window": {
+    "format": "{app_id}",
+    "max-length": 25,
+    "rewrite": {
+      "": "Escritorio"
+    }
+  },
+  "mpris": {
+    "format": "<span size='14500'>󰎈 </span>{dynamic}",
+    "format-paused": "<span size='14500'>󰎈 </span><i>{dynamic}</i>",
+    "format-stopped": "",
+    "max-length": 45,
+    "on-click": "playerctl play-pause"
+  },
+  "custom/cava": {
+    "exec": "/home/wld/.config/waybar/scripts/cava.sh",
+    "format": "{}",
+    "tooltip": false
+  },
+  "clock": {
+    "format": "<span size='14500'>󰥔 </span>{:%I:%M %p  <span size='14500'>󰃭 </span>%d/%m}",
+    "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+  },
+  "custom/weather": {
+    "format": "{}",
+    "tooltip": true,
+    "interval": 900,
+    "exec": "/home/wld/.config/waybar/scripts/weather.sh",
+    "return-type": "json",
+    "on-click": "/home/wld/.config/waybar/scripts/weather.sh"
+  },
+  "idle_inhibitor": {
+    "format": "<span size='14500'>{icon} </span>",
+    "format-icons": {
+      "activated": "",
+      "deactivated": ""
+    }
+  },
+  "custom/clipboard": {
+    "format": "<span size='14500'>󰅌</span>",
+    "on-click": "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy",
+    "on-click-right": "cliphist wipe"
+  },
+  "custom/screenshot": {
+    "format": "<span size='14500'>󰄀</span>",
+    "on-click": "AREA=$(slurp) && grim -g \"$AREA\" - | wl-copy && notify-send 'Captura' 'Copiada al portapapeles'",
+    "on-click-right": "mkdir -p /home/wld/Pictures/capturas && AREA=$(slurp) && grim -g \"$AREA\" /home/wld/Pictures/capturas/captura_$(date +%Y%m%d_%H%M%S_%N).png && notify-send 'Captura' 'Guardada'"
+  },
+  "backlight": {
+    "format": "<span size='14500'>{icon} </span>{percent}%",
+    "format-icons": [
+      "󰃞",
+      "󰃟",
+      "󰃠"
+    ],
+    "on-scroll-up": "brightnessctl set +5%",
+    "on-scroll-down": "brightnessctl set 5%-"
+  },
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "<span size='14500'>{icon} </span>{capacity}%",
+    "format-charging": "<span size='14500'>󰂄 </span>{capacity}%",
+    "format-plugged": "<span size='14500'>󰚥 </span>{capacity}%",
+    "format-icons": [
+      "󰁺",
+      "󰁼",
+      "󰁾",
+      "󰂀",
+      "󰁹"
+    ]
+  },
+  "network": {
+    "format-wifi": "<span size='14500'>󰤨 </span>{essid}",
+    "format-ethernet": "<span size='14500'>󰈀 </span>Cable",
+    "format-disconnected": "<span size='14500'>󰤭 </span>Sin red",
+    "on-click": "nm-connection-editor"
+  },
+  "pulseaudio": {
+    "format": "<span size='14500'>{icon} </span>{volume}%",
+    "format-muted": "<span size='14500'>󰖁 </span>Mute",
+    "format-icons": {
+      "headphone": "󰋋",
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "on-click": "pavucontrol"
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+  "custom/notification": {
+    "tooltip": false,
+    "format": "<span size='14500'>{icon}</span>",
+    "format-icons": {
+      "notification": "󱅫",
+      "none": "󰂚",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+  "custom/power": {
+    "format": "<span size='14500'>󰐥</span>",
+    "tooltip": false,
+    "on-click": "wlogout -b 3"
+  },
+  "group/media-pill": {
+    "orientation": "horizontal",
+    "modules": [
+      "mpris",
+      "custom/media-prev",
+      "custom/media-play",
+      "custom/media-next"
+    ]
+  },
+  "custom/media-prev": {
+    "format": "<span size='14500'>󰒮</span>",
+    "tooltip": false,
+    "on-click": "playerctl previous"
+  },
+  "custom/media-play": {
+    "exec": "playerctl status -F 2>/dev/null | while read -r st; do [ \"$st\" = \"Playing\" ] && echo \"󰏤\" || echo \"󰐊\"; done",
+    "format": "<span size='14500'>{}</span>",
+    "tooltip": false,
+    "on-click": "playerctl play-pause"
+  },
+  "custom/media-next": {
+    "format": "<span size='14500'>󰒭</span>",
+    "tooltip": false,
+    "on-click": "playerctl next"
+  }
+}
