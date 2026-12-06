@@ -43,6 +43,8 @@ bash install.sh
 
 El instalador actualiza el sistema, instala los 100 paquetes de `packages.txt`, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
 
+Solo funciona en **Void Linux**: si lo corres desde otra distro, se detiene antes de hacer ningún cambio. Y si ya tienes configuraciones en `$HOME`, primero las mueve a un respaldo con fecha y hora en `~/.local/share/dotfiles-backup/` y luego enlaza las del repo, así no se pierde nada. Lo que ya está enlazado por `stow` no se toca, y correr el instalador dos veces no crea respaldos vacíos.
+
 ## Antes de instalar
 
 Oh My Zsh, Powerlevel10k y sus plugins **no** vienen en el repo, se instalan aparte:
@@ -60,6 +62,7 @@ Después corre `p10k configure` para generar tu `~/.p10k.zsh`.
 ## Notas
 
 - Las rutas usan `$HOME`, no un usuario fijo: los dotfiles funcionan en cualquier máquina sin editar nada.
+- Respaldo: tus configuraciones previas se guardan en `~/.local/share/dotfiles-backup/<fecha-hora>/`; para restaurarlas, mueve sus archivos de vuelta a tu `$HOME`.
 - El clima de Waybar se detecta por IP con [wttr.in](https://wttr.in), sin clave API y sin ciudad fija.
 - El `.bashrc` es la plantilla clásica de Debian: funciona en Void tal cual.
 
