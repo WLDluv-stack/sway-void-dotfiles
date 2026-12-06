@@ -2,6 +2,13 @@
 set -e
 cd "$(dirname "$0")"
 
+# Modo de prueba: muestra lo que haría sin cambiar nada.
+DRY_RUN=0
+if [ "$1" = "--dry-run" ]; then
+    DRY_RUN=1
+    echo "Modo de prueba: no se hará ningún cambio."
+fi
+
 # Este instalador es solo para Void Linux (usa xbps y servicios runit).
 # Si se corre desde otra distro, se detiene antes de tocar nada.
 if [ -f /etc/os-release ]; then
@@ -28,22 +35,69 @@ while IFS= read -r f; do
         if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(pwd)/$rel" ]; then
             continue
         fi
-        mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-        mv "$target" "$BACKUP_DIR/$rel"
-        echo "Respaldo: $rel -> $BACKUP_DIR/$rel"
+        if [ "$DRY_RUN" -eq 1 ]; then
+            echo "Respaldo: $rel"
+        else
+            mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+            mv "$target" "$BACKUP_DIR/$rel"
+            echo "Respaldo: $rel -> $BACKUP_DIR/$rel"
+        fi
         BACKED_UP=$((BACKED_UP + 1))
     fi
 done < "$LIST"
 rm -f "$LIST"
 
 if [ "$BACKED_UP" -gt 0 ]; then
-    echo "Respaldo creado en: $BACKUP_DIR ($BACKED_UP archivos)"
+    if [ "$DRY_RUN" -eq 1 ]; then
+        echo "Se respaldarían $BACKED_UP archivos en: $BACKUP_DIR"
+    else
+        echo "Respaldo creado en: $BACKUP_DIR ($BACKED_UP archivos)"
+    fi
 else
     echo "No había configuraciones previas que respaldar."
 fi
 
+if [ "$DRY_RUN" -eq 1 ]; then
+    PKGS=$(grep -cve '^\s*$' packages.txt || true)
+    echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con xbps (más stow)."
+    if [ -d "$HOME/.oh-my-zsh" ]; then
+        echo "Oh My Zsh ya está instalado: no se reinstalaría."
+    else
+        echo "Se instalaría Oh My Zsh, el tema Powerlevel10k y los plugins: zsh-autosuggestions, zsh-syntax-highlighting, zsh-history-substring-search."
+    fi
+    echo "Se enlazarían los dotfiles a \$HOME con stow."
+    while read -r svc; do
+        if [ -e "/etc/sv/$svc" ]; then
+            echo "Se activaría el servicio: $svc"
+        else
+            echo "Servicio no disponible en el sistema: $svc"
+        fi
+    done < services.txt
+    echo "Fin del modo de prueba."
+    exit 0
+fi
+
 sudo xbps-install -Syu
 sudo xbps-install -y stow $(cat packages.txt)
+
+# Oh My Zsh, tema Powerlevel10k y plugins (se saltan si ya están instalados).
+# KEEP_ZSHRC=yes evita que el instalador de Oh My Zsh toque tu .zshrc:
+# el respaldo de arriba ya se encarga de él.
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    echo "Instalando Oh My Zsh..."
+    KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+fi
+ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+if [ ! -d "$ZSH_CUSTOM/themes/powerlevel10k" ]; then
+    echo "Instalando Powerlevel10k..."
+    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
+fi
+for plugin in zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search; do
+    if [ ! -d "$ZSH_CUSTOM/plugins/$plugin" ]; then
+        echo "Instalando plugin: $plugin"
+        git clone "https://github.com/zsh-users/$plugin" "$ZSH_CUSTOM/plugins/$plugin"
+    fi
+done
 
 stow .
 

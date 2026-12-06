@@ -30,7 +30,7 @@ Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instal
 | `.icons/Niko/` | Tema de cursor animado (de minimoonbun) |
 | `.local/share/fonts/` | JetBrainsMono Nerd Font |
 | `install.sh` | Instalador: paquetes + stow + servicios |
-| `packages.txt` | 100 paquetes con versión fijada (xbps) |
+| `packages.txt` | 102 paquetes con versión fijada (xbps) |
 | `services.txt` | 18 servicios runit |
 
 ## Instalación
@@ -41,23 +41,62 @@ cd ~/sway-void-dotfiles
 bash install.sh
 ```
 
-El instalador actualiza el sistema, instala los 100 paquetes de `packages.txt`, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
+El instalador actualiza el sistema, instala los 102 paquetes de `packages.txt`, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
 
 Solo funciona en **Void Linux**: si lo corres desde otra distro, se detiene antes de hacer ningún cambio. Y si ya tienes configuraciones en `$HOME`, primero las mueve a un respaldo con fecha y hora en `~/.local/share/dotfiles-backup/` y luego enlaza las del repo, así no se pierde nada. Lo que ya está enlazado por `stow` no se toca, y correr el instalador dos veces no crea respaldos vacíos.
 
-## Antes de instalar
-
-Oh My Zsh, Powerlevel10k y sus plugins **no** vienen en el repo, se instalan aparte:
+## Modo de prueba
 
 ```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-git clone https://github.com/zsh-users/zsh-history-substring-search ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-history-substring-search
+bash install.sh --dry-run
 ```
 
-Después corre `p10k configure` para generar tu `~/.p10k.zsh`.
+Muestra qué respaldaría, qué paquetes instalaría y qué servicios activaría, sin hacer ningún cambio.
+
+## Desinstalación
+
+```bash
+bash uninstall.sh
+```
+
+Quita los enlaces de `stow` y restaura el respaldo más reciente de `~/.local/share/dotfiles-backup/` (el respaldo se conserva). Pide confirmación; usa `bash uninstall.sh --si` para saltarla. No desinstala paquetes ni desactiva servicios.
+
+## Después de instalar
+
+El instalador ya instala **Oh My Zsh**, el tema **Powerlevel10k** y los plugins (`zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-history-substring-search`); si ya están, los salta. Solo falta correr `p10k configure` una vez para generar tu `~/.p10k.zsh`.
+
+## Atajos de teclado
+
+`$mod` es la tecla Super.
+
+| Atajo | Acción |
+|---|---|
+| Super+Return | Terminal (kitty) |
+| Super+Shift+q | Cerrar ventana |
+| Super+d | Lanzador (fuzzel) |
+| Super+Shift+c | Recargar Sway |
+| Super+Shift+e | Salir de Sway (pide confirmación) |
+| Super+h/j/k/l o flechas | Enfocar ventana |
+| Super+Shift+h/j/k/l o flechas | Mover ventana |
+| Super+1…0 | Ir al espacio de trabajo 1–10 |
+| Super+Shift+1…0 | Mover ventana al espacio 1–10 |
+| Super+b | División horizontal |
+| Super+v | División vertical |
+| Super+s | Diseño apilado |
+| Super+w | Diseño de pestañas |
+| Super+e | Alternar división |
+| Super+f | Pantalla completa |
+| Super+Shift+espacio | Ventana flotante |
+| Super+espacio | Alternar foco |
+| Super+a | Enfocar ventana padre |
+| Super+Shift+- | Enviar a scratchpad |
+| Super+- | Mostrar scratchpad |
+| Super+r | Modo redimensionar (h/j/k/l o flechas, Enter o Esc para salir) |
+| Teclas de volumen | Volumen ±5%, silencio y silencio de micrófono |
+| Teclas multimedia | Reproducir/pausar, anterior, siguiente, parar |
+| Teclas de brillo | Brillo ±5% |
+| Impr Pant | Captura de pantalla completa |
+| Super+Shift+v | Pegar desde el historial del portapapeles |
 
 ## Notas
 
