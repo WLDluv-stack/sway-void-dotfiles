@@ -58,7 +58,17 @@ cd ~/sway-void-dotfiles
 bash install.sh
 ```
 
-El instalador actualiza el sistema, instala los paquetes, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios.
+El instalador pregunta qué quieres instalar:
+
+- **1) Todo**: apps (paquetes) + tema. Actualiza el sistema, instala los paquetes, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios.
+- **2) Solo el tema**: enlaza los dotfiles a `$HOME` con `stow`, instala Oh My Zsh + Powerlevel10k (el `.zshrc` del repo los necesita para arrancar) y reconstruye la caché de fuentes. No instala paquetes ni activa servicios. El respaldo de tus configuraciones previas se hace igual en los dos modos.
+
+También se puede elegir sin preguntar:
+
+```bash
+bash install.sh --todo        # todo, sin preguntar
+bash install.sh --solo-tema   # solo el tema, sin preguntar
+```
 
 - En **Void**: instala los 100 paquetes de `packages.txt` (con versión fijada) y activa los servicios runit de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
 - En **Fedora**: instala los 90 paquetes de `packages-fedora.txt`, activa RPM Fusion (free y nonfree) para `steam` y activa las unidades systemd de `services-fedora.txt` (NetworkManager, sddm, bluetooth, sshd, tlp…).
@@ -69,9 +79,10 @@ Solo funciona en **Void Linux** y **Fedora**: si lo corres desde otra distro, se
 
 ```bash
 bash install.sh --dry-run
+bash install.sh --solo-tema --dry-run
 ```
 
-Muestra qué respaldaría, qué paquetes instalaría, qué servicios activaría, qué enlaces viejos quitaría y si se reconstruiría la caché de fuentes, sin hacer ningún cambio.
+Muestra qué respaldaría, qué paquetes instalaría, qué servicios activaría, qué enlaces viejos quitaría y si se reconstruiría la caché de fuentes, sin hacer ningún cambio. Con `--solo-tema` muestra solo lo del tema.
 
 ## Desinstalación
 

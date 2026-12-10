@@ -2,10 +2,20 @@
 set -e
 cd "$(dirname "$0")"
 
-# Modo de prueba: muestra lo que haría sin cambiar nada.
+# Opciones: --dry-run (modo de prueba), --todo (apps + tema) y
+# --solo-tema (solo los dotfiles, sin paquetes ni servicios). Si no se
+# elige modo, el instalador pregunta.
+MODE=""
 DRY_RUN=0
-if [ "$1" = "--dry-run" ]; then
-    DRY_RUN=1
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run) DRY_RUN=1 ;;
+        --solo-tema) MODE=tema ;;
+        --todo) MODE=todo ;;
+        *) echo "Opción desconocida: $arg" >&2; exit 1 ;;
+    esac
+done
+if [ "$DRY_RUN" -eq 1 ]; then
     echo "Modo de prueba: no se hará ningún cambio."
 fi
 
@@ -30,6 +40,20 @@ if [ "$PM" = "xbps" ]; then
     PKGS_FILE=packages.txt
 else
     PKGS_FILE=packages-fedora.txt
+fi
+
+# Si no se pasó --todo ni --solo-tema, se pregunta. Sin respuesta (o si
+# no hay entrada), se instala todo, como antes.
+if [ -z "$MODE" ]; then
+    echo "¿Qué quieres instalar?"
+    echo "  1) Todo: apps (paquetes) + tema"
+    echo "  2) Solo el tema del repo (dotfiles, sin paquetes ni servicios)"
+    printf "Elige 1 o 2 [1]: "
+    read -r answer || answer=""
+    case "$answer" in
+        2) MODE=tema ;;
+        *) MODE=todo ;;
+    esac
 fi
 
 # Respaldo de las configuraciones que ya existen en $HOME antes de
@@ -79,12 +103,16 @@ else
 fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
-    PKGS=$(grep -cve '^\s*$' "$PKGS_FILE" || true)
-    if [ "$PM" = "xbps" ]; then
-        echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con xbps (más stow)."
+    if [ "$MODE" = "todo" ]; then
+        PKGS=$(grep -cve '^\s*$' "$PKGS_FILE" || true)
+        if [ "$PM" = "xbps" ]; then
+            echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con xbps (más stow)."
+        else
+            echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con dnf (más stow)."
+            echo "Se activaría RPM Fusion (free y nonfree) para steam."
+        fi
     else
-        echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con dnf (más stow)."
-        echo "Se activaría RPM Fusion (free y nonfree) para steam."
+        echo "Solo se instalaría el tema: se enlazarían los dotfiles, sin paquetes ni servicios."
     fi
     if [ -d "$HOME/.oh-my-zsh" ]; then
         echo "Oh My Zsh ya está instalado: no se reinstalaría."
@@ -99,35 +127,41 @@ if [ "$DRY_RUN" -eq 1 ]; then
             echo "Se quitaría el enlace viejo: $f"
         fi
     done
-    if [ "$PM" = "xbps" ]; then
-        while read -r svc; do
-            if [ -e "/etc/sv/$svc" ]; then
-                echo "Se activaría el servicio: $svc"
-            else
-                echo "Servicio no disponible en el sistema: $svc"
-            fi
-        done < services.txt
+    if [ "$MODE" = "todo" ]; then
+        if [ "$PM" = "xbps" ]; then
+            while read -r svc; do
+                if [ -e "/etc/sv/$svc" ]; then
+                    echo "Se activaría el servicio: $svc"
+                else
+                    echo "Servicio no disponible en el sistema: $svc"
+                fi
+            done < services.txt
+        else
+            while read -r unit; do
+                echo "Se activaría el servicio (systemd): $unit"
+            done < services-fedora.txt
+        fi
     else
-        while read -r unit; do
-            echo "Se activaría el servicio (systemd): $unit"
-        done < services-fedora.txt
+        echo "No se activaría ningún servicio."
     fi
     echo "Fin del modo de prueba."
     exit 0
 fi
 
-if [ "$PM" = "xbps" ]; then
-    sudo xbps-install -Syu
-    sudo xbps-install -y stow $(cat packages.txt)
-else
-    # RPM Fusion (free y nonfree): hace falta para steam, que no está en
-    # los repos oficiales de Fedora. Si ya está activado, dnf no hace nada.
-    FEDORA_VER="$(rpm -E %fedora)"
-    sudo dnf install -y \
-        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$FEDORA_VER.noarch.rpm" \
-        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$FEDORA_VER.noarch.rpm"
-    sudo dnf upgrade -y
-    sudo dnf install -y stow $(cat packages-fedora.txt)
+if [ "$MODE" = "todo" ]; then
+    if [ "$PM" = "xbps" ]; then
+        sudo xbps-install -Syu
+        sudo xbps-install -y stow $(cat packages.txt)
+    else
+        # RPM Fusion (free y nonfree): hace falta para steam, que no está en
+        # los repos oficiales de Fedora. Si ya está activado, dnf no hace nada.
+        FEDORA_VER="$(rpm -E %fedora)"
+        sudo dnf install -y \
+            "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$FEDORA_VER.noarch.rpm" \
+            "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$FEDORA_VER.noarch.rpm"
+        sudo dnf upgrade -y
+        sudo dnf install -y stow $(cat packages-fedora.txt)
+    fi
 fi
 
 # Oh My Zsh, tema Powerlevel10k y plugins (se saltan si ya están instalados).
@@ -169,22 +203,27 @@ for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.t
     fi
 done
 
-if [ "$PM" = "xbps" ]; then
-    while read -r svc; do
-      [ -e "/etc/sv/$svc" ] && sudo ln -sf "/etc/sv/$svc" /var/service/
-    done < services.txt
-else
-    # En Fedora los servicios son unidades de systemd. Se activan (sin
-    # iniciarlos todavía: arrancan al reiniciar). Los servicios de runit
-    # sin equivalente (agetty, dbus, udevd, elogind) ya los gestiona
-    # systemd por su cuenta.
-    while read -r unit; do
-        sudo systemctl enable "$unit" || echo "Aviso: no se pudo activar $unit"
-    done < services-fedora.txt
+if [ "$MODE" = "todo" ]; then
+    if [ "$PM" = "xbps" ]; then
+        while read -r svc; do
+          [ -e "/etc/sv/$svc" ] && sudo ln -sf "/etc/sv/$svc" /var/service/
+        done < services.txt
+    else
+        # En Fedora los servicios son unidades de systemd. Se activan (sin
+        # iniciarlos todavía: arrancan al reiniciar). Los servicios de runit
+        # sin equivalente (agetty, dbus, udevd, elogind) ya los gestiona
+        # systemd por su cuenta.
+        while read -r unit; do
+            sudo systemctl enable "$unit" || echo "Aviso: no se pudo activar $unit"
+        done < services-fedora.txt
+    fi
 fi
 
 if [ "$BACKED_UP" -gt 0 ]; then
     echo "Listo. Tus configuraciones anteriores están en $BACKUP_DIR; para restaurarlas, mueve sus archivos de vuelta a tu \$HOME."
 else
     echo "Listo."
+fi
+if [ "$MODE" = "tema" ]; then
+    echo "Solo se instaló el tema (sin paquetes ni servicios)."
 fi
