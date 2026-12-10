@@ -3,12 +3,13 @@
 # Sway Void dotfiles
 
 ![Void Linux](https://img.shields.io/badge/Void_Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white)
+![Fedora](https://img.shields.io/badge/Fedora-51A2DA?style=for-the-badge&logo=fedora&logoColor=white)
 ![Sway](https://img.shields.io/badge/Sway-1e1e2e?style=for-the-badge&logo=wayland&logoColor=white)
 ![Waybar](https://img.shields.io/badge/Waybar-cba6f7?style=for-the-badge&logoColor=11111b)
 ![zsh](https://img.shields.io/badge/zsh-89b4fa?style=for-the-badge&logo=gnubash&logoColor=11111b)
 ![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-a6e3a1?style=for-the-badge)
 
-Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instalador por GNU Stow.
+Mis dotfiles de Sway + Waybar + fuzzel + kitty + zsh, con instalador por GNU Stow, para **Void Linux** y **Fedora**.
 
 ## Capturas
 
@@ -30,19 +31,22 @@ Mis dotfiles de **Void Linux**: Sway + Waybar + fuzzel + kitty + zsh, con instal
 | `.icons/Niko/` | Tema de cursor animado (de minimoonbun) |
 | `.local/share/fonts/` | JetBrainsMono Nerd Font |
 | `.local/share/backgrounds/` | Fondo de pantalla (winged-girl-rice-fields, también en el repo de wallpapers) |
-| `install.sh` | Instalador: paquetes + stow + servicios |
+| `install.sh` | Instalador: paquetes + stow + servicios (Void y Fedora) |
 | `uninstall.sh` | Desinstalador: quita los enlaces y restaura el respaldo más reciente |
-| `update-packages.sh` | Actualiza los pins de `packages.txt` con las versiones actuales de Void |
+| `update-packages.sh` | Actualiza los pins de `packages.txt` con las versiones actuales de Void (la lista de Fedora se mantiene a mano, sin versiones fijadas) |
 | `.stow-local-ignore` | Evita que stow enlace los archivos del repo (README, scripts, listas, assets) a `$HOME` |
-| `packages.txt` | 100 paquetes con versión fijada (xbps) |
-| `services.txt` | 18 servicios runit |
+| `packages.txt` | 100 paquetes con versión fijada (xbps, Void) |
+| `packages-fedora.txt` | 90 paquetes (dnf, Fedora; sin versión fijada) |
+| `services.txt` | 18 servicios runit (Void) |
+| `services-fedora.txt` | 9 unidades systemd (Fedora) |
 
 ## Requisitos
 
-- **Void Linux** (x86_64). El instalador lo verifica y se detiene si lo corres desde otra distro.
+- **Void Linux** o **Fedora** (x86_64). El instalador lo verifica y se detiene si lo corres desde otra distro.
 - **git**, para clonar el repo.
 - **sudo**, para instalar los paquetes y activar los servicios.
-- Conexión a internet (xbps, Oh My Zsh y el clima de Waybar).
+- Conexión a internet (xbps/dnf, Oh My Zsh y el clima de Waybar).
+- En Fedora, el instalador activa **RPM Fusion** (free y nonfree) porque `steam` no está en los repos oficiales.
 
 El resto (stow, curl, Oh My Zsh, Powerlevel10k y los plugins) lo instala el propio instalador.
 
@@ -54,9 +58,12 @@ cd ~/sway-void-dotfiles
 bash install.sh
 ```
 
-El instalador actualiza el sistema, instala los 100 paquetes de `packages.txt`, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
+El instalador actualiza el sistema, instala los paquetes, enlaza los dotfiles a `$HOME` con `stow` y activa los servicios.
 
-Solo funciona en **Void Linux**: si lo corres desde otra distro, se detiene antes de hacer ningún cambio. Y si ya tienes configuraciones en `$HOME`, primero las mueve a un respaldo con fecha y hora en `~/.local/share/dotfiles-backup/` y luego enlaza las del repo, así no se pierde nada. Lo que ya está enlazado por `stow` no se toca, y correr el instalador dos veces no crea respaldos vacíos.
+- En **Void**: instala los 100 paquetes de `packages.txt` (con versión fijada) y activa los servicios runit de `services.txt` (NetworkManager, sddm, bluetoothd, sshd, tlp…).
+- En **Fedora**: instala los 90 paquetes de `packages-fedora.txt`, activa RPM Fusion (free y nonfree) para `steam` y activa las unidades systemd de `services-fedora.txt` (NetworkManager, sddm, bluetooth, sshd, tlp…).
+
+Solo funciona en **Void Linux** y **Fedora**: si lo corres desde otra distro, se detiene antes de hacer ningún cambio. Y si ya tienes configuraciones en `$HOME`, primero las mueve a un respaldo con fecha y hora en `~/.local/share/dotfiles-backup/` y luego enlaza las del repo, así no se pierde nada. Lo que ya está enlazado por `stow` no se toca, y correr el instalador dos veces no crea respaldos vacíos.
 
 ## Modo de prueba
 
@@ -118,6 +125,8 @@ El instalador ya instala **Oh My Zsh**, el tema **Powerlevel10k** y los plugins 
 - El clima de Waybar se detecta por IP con [wttr.in](https://wttr.in), sin clave API y sin ciudad fija.
 - El fondo de pantalla del repo (`winged-girl-rice-fields`) también está en el [repo de wallpapers](https://github.com/WLDluv-stack/wallpapers).
 - El `.bashrc` es la plantilla clásica de Debian: funciona en Void tal cual.
+- En Fedora hay paquetes de la lista de Void que no existen en los repos oficiales y se saltan: `cmus` y `cliphist` (el módulo de portapapeles de Waybar no funcionará hasta instalarlos por otro medio) y `spotify` (se instala por Flatpak: `com.spotify.Client`). `elogind` y `dumb_runtime_dir` no hacen falta porque systemd-logind ya se encarga de eso. La lista de Fedora incluye además `NetworkManager`, `openssh-server`, `bluez`, `acpid` y `polkit`, que en Void vienen en el sistema base. La fuente JetBrainsMono Nerd Font viene en el repo (`.local/share/fonts/`) y se enlaza con stow, así que en Fedora no hace falta ningún paquete de fuentes.
+- `update-packages.sh` solo actualiza la lista de Void (`packages.txt`); la lista de Fedora (`packages-fedora.txt`) no lleva versiones fijadas y se mantiene a mano.
 
 ## Licencia
 

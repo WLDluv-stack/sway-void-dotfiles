@@ -1,0 +1,9 @@
+NetworkManager.service
+acpid.service
+bluetooth.service
+chronyd.service
+polkit.service
+sddm.service
+sshd.service
+thermald.service
+tlp.service

@@ -9,15 +9,27 @@ if [ "$1" = "--dry-run" ]; then
     echo "Modo de prueba: no se hará ningún cambio."
 fi
 
-# Este instalador es solo para Void Linux (usa xbps y servicios runit).
-# Si se corre desde otra distro, se detiene antes de tocar nada.
+# Este instalador funciona en Void Linux (xbps y servicios runit) y en
+# Fedora (dnf y servicios systemd). Si se corre desde otra distro, se
+# detiene antes de tocar nada.
 if [ -f /etc/os-release ]; then
     . /etc/os-release
 fi
-if [ "${ID:-}" != "void" ] || ! command -v xbps-install >/dev/null 2>&1; then
-    echo "Error: este instalador es solo para Void Linux." >&2
+PM=""
+if [ "${ID:-}" = "void" ] && command -v xbps-install >/dev/null 2>&1; then
+    PM=xbps
+elif [ "${ID:-}" = "fedora" ] && command -v dnf >/dev/null 2>&1; then
+    PM=dnf
+fi
+if [ -z "$PM" ]; then
+    echo "Error: este instalador solo funciona en Void Linux y Fedora." >&2
     echo "No se hizo ningún cambio." >&2
     exit 1
+fi
+if [ "$PM" = "xbps" ]; then
+    PKGS_FILE=packages.txt
+else
+    PKGS_FILE=packages-fedora.txt
 fi
 
 # Respaldo de las configuraciones que ya existen en $HOME antes de
@@ -33,7 +45,8 @@ LIST="$(mktemp)"
 find . -type f ! -path './.git/*' \
     ! -name 'README.md' ! -name 'LICENSE' \
     ! -name 'install.sh' ! -name 'uninstall.sh' ! -name 'update-packages.sh' \
-    ! -name 'packages.txt' ! -name 'services.txt' \
+    ! -name 'packages.txt' ! -name 'packages-fedora.txt' \
+    ! -name 'services.txt' ! -name 'services-fedora.txt' \
     ! -name '.gitignore' ! -name '.stow-local-ignore' \
     ! -path './assets/*' | sort > "$LIST"
 while IFS= read -r f; do
@@ -66,8 +79,13 @@ else
 fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
-    PKGS=$(grep -cve '^\s*$' packages.txt || true)
-    echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con xbps (más stow)."
+    PKGS=$(grep -cve '^\s*$' "$PKGS_FILE" || true)
+    if [ "$PM" = "xbps" ]; then
+        echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con xbps (más stow)."
+    else
+        echo "Se actualizaría el sistema y se instalarían $PKGS paquetes con dnf (más stow)."
+        echo "Se activaría RPM Fusion (free y nonfree) para steam."
+    fi
     if [ -d "$HOME/.oh-my-zsh" ]; then
         echo "Oh My Zsh ya está instalado: no se reinstalaría."
     else
@@ -75,25 +93,42 @@ if [ "$DRY_RUN" -eq 1 ]; then
     fi
     echo "Se enlazarían los dotfiles a \$HOME con stow."
     echo "Se reconstruiría la caché de fuentes."
-    for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.txt services.txt .gitignore .stow-local-ignore assets; do
+    for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.txt packages-fedora.txt services.txt services-fedora.txt .gitignore .stow-local-ignore assets; do
         target="$HOME/$f"
         if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(pwd)/$f" ]; then
             echo "Se quitaría el enlace viejo: $f"
         fi
     done
-    while read -r svc; do
-        if [ -e "/etc/sv/$svc" ]; then
-            echo "Se activaría el servicio: $svc"
-        else
-            echo "Servicio no disponible en el sistema: $svc"
-        fi
-    done < services.txt
+    if [ "$PM" = "xbps" ]; then
+        while read -r svc; do
+            if [ -e "/etc/sv/$svc" ]; then
+                echo "Se activaría el servicio: $svc"
+            else
+                echo "Servicio no disponible en el sistema: $svc"
+            fi
+        done < services.txt
+    else
+        while read -r unit; do
+            echo "Se activaría el servicio (systemd): $unit"
+        done < services-fedora.txt
+    fi
     echo "Fin del modo de prueba."
     exit 0
 fi
 
-sudo xbps-install -Syu
-sudo xbps-install -y stow $(cat packages.txt)
+if [ "$PM" = "xbps" ]; then
+    sudo xbps-install -Syu
+    sudo xbps-install -y stow $(cat packages.txt)
+else
+    # RPM Fusion (free y nonfree): hace falta para steam, que no está en
+    # los repos oficiales de Fedora. Si ya está activado, dnf no hace nada.
+    FEDORA_VER="$(rpm -E %fedora)"
+    sudo dnf install -y \
+        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$FEDORA_VER.noarch.rpm" \
+        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$FEDORA_VER.noarch.rpm"
+    sudo dnf upgrade -y
+    sudo dnf install -y stow $(cat packages-fedora.txt)
+fi
 
 # Oh My Zsh, tema Powerlevel10k y plugins (se saltan si ya están instalados).
 # KEEP_ZSHRC=yes evita que el instalador de Oh My Zsh toque tu .zshrc:
@@ -126,7 +161,7 @@ fi
 # Limpieza: los archivos del repo que ya no se enlazan (ver
 # .stow-local-ignore) pueden haber quedado como enlaces viejos de una
 # instalación anterior. Se quitan solo si apuntan a este repo.
-for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.txt services.txt .gitignore .stow-local-ignore assets; do
+for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.txt packages-fedora.txt services.txt services-fedora.txt .gitignore .stow-local-ignore assets; do
     target="$HOME/$f"
     if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(pwd)/$f" ]; then
         rm "$target"
@@ -134,9 +169,19 @@ for f in README.md LICENSE install.sh uninstall.sh update-packages.sh packages.t
     fi
 done
 
-while read -r svc; do
-  [ -e "/etc/sv/$svc" ] && sudo ln -sf "/etc/sv/$svc" /var/service/
-done < services.txt
+if [ "$PM" = "xbps" ]; then
+    while read -r svc; do
+      [ -e "/etc/sv/$svc" ] && sudo ln -sf "/etc/sv/$svc" /var/service/
+    done < services.txt
+else
+    # En Fedora los servicios son unidades de systemd. Se activan (sin
+    # iniciarlos todavía: arrancan al reiniciar). Los servicios de runit
+    # sin equivalente (agetty, dbus, udevd, elogind) ya los gestiona
+    # systemd por su cuenta.
+    while read -r unit; do
+        sudo systemctl enable "$unit" || echo "Aviso: no se pudo activar $unit"
+    done < services-fedora.txt
+fi
 
 if [ "$BACKED_UP" -gt 0 ]; then
     echo "Listo. Tus configuraciones anteriores están en $BACKUP_DIR; para restaurarlas, mueve sus archivos de vuelta a tu \$HOME."
